@@ -12,9 +12,17 @@
 #define TAG "gamepad_test"
 #define BTN_GPIO GPIO_NUM_2
 #define HID_REPORT_ID_GAMEPAD 1
+#define EPNUM_HID 0x81
+#define CFG_TUD_HID_EP_BUFSIZE 64
+#define TUSB_DESC_TOTAL_LEN (TUD_CONFIG_DESC_LEN + TUD_HID_DESC_LEN)
 
 static const uint8_t s_hid_report_descriptor[] = {
     TUD_HID_REPORT_DESC_GAMEPAD(HID_REPORT_ID(HID_REPORT_ID_GAMEPAD))
+};
+
+static const uint8_t s_hid_full_speed_config_desc[] = {
+    TUD_CONFIG_DESCRIPTOR(1, 1, 0, TUSB_DESC_TOTAL_LEN, TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
+    TUD_HID_DESCRIPTOR(0, 4, HID_ITF_PROTOCOL_NONE, sizeof(s_hid_report_descriptor), EPNUM_HID, CFG_TUD_HID_EP_BUFSIZE, 10)
 };
 
 static const char *s_hid_string_desc[] = {
@@ -97,13 +105,17 @@ void app_main(void)
             .self_powered = false,
             .vbus_monitor_io = -1,
         },
-        .task = {0},
+        .task = {
+            .size = 4096,
+            .priority = 5,
+            .xCoreID = 1,
+        },
         .descriptor = {
             .device = NULL,
             .qualifier = NULL,
             .string = s_hid_string_desc,
             .string_count = sizeof(s_hid_string_desc) / sizeof(s_hid_string_desc[0]),
-            .full_speed_config = NULL,
+            .full_speed_config = s_hid_full_speed_config_desc,
             .high_speed_config = NULL,
         },
         .pm_lock_enable = false,
