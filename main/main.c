@@ -28,7 +28,7 @@ static const uint8_t s_hid_full_speed_config_desc[] = {
 static const char *s_hid_string_desc[] = {
     (const char[]){ 0x09, 0x04 },
     "Eggo Tech",
-    "XIAO S3 Gamepad Test",
+    "Popn Music Gamepad",
     "000001",
     "HID Gamepad Interface",
 };
